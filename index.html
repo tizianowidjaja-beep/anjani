@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avatar Game World</title>
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --card-color: #16213e;
+            --accent-color: #00f2fe;
+            --text-color: #ffffff;
+            --gold: #ffd700;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: var(--card-color);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 242, 254, 0.2);
+            box-sizing: border-box;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .coin-status {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--gold);
+            background: rgba(255, 215, 0, 0.1);
+            padding: 10px;
+            border-radius: 50px;
+            display: inline-block;
+            border: 2px solid var(--gold);
+        }
+
+        /* AVATAR BOX */
+        .avatar-box {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            height: 250px;
+            border-radius: 15px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border: 3px solid var(--accent-color);
+        }
+
+        .avatar-base { font-size: 80px; position: absolute; z-index: 1; }
+        .avatar-hat { font-size: 50px; position: absolute; top: 40px; z-index: 3; }
+        .avatar-glasses { font-size: 40px; position: absolute; top: 95px; z-index: 3; }
+        .avatar-aura { font-size: 140px; position: absolute; z-index: 0; animation: spin 10s linear infinite; opacity: 0.7; display: none;}
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .btn-pamer {
+            width: 100%;
+            background: linear-gradient(45deg, #ff007f, #7f00ff);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: 0.3s;
+        }
+
+        /* SECTION TABS */
+        .tabs {
+            display: flex;
+            margin-top: 20px;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: #0f172a;
+            border: 1px solid var(--accent-color);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-color);
+            color: #000;
+        }
+
+        .panel { display: none; margin-top: 15px; }
+        .panel.active { display: block; }
+
+        /* ITEM LISTS */
+        .card-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-action {
+            background: var(--accent-color);
+            color: black;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-action:disabled {
+            background: #555;
+            color: #aaa;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h2>🎭 My Avatar Studio</h2>
+        <div class="coin-status">🪙 <span id="coin-count">0</span> Koin</div>
+    </header>
+
+    <!-- TAMPILAN AVATAR -->
+    <div class="avatar-box" id="avatar-area">
+        <div class="avatar-aura" id="view-aura">✨</div>
+        <div class="avatar-base" id="view-base">🐱</div>
+        <div class="avatar-hat" id="view-hat"></div>
+        <div class="avatar-glasses" id="view-glasses"></div>
+    </div>
+    <button class="btn-pamer" onclick="pamerMedsos()">📸 Bagikan Hasil ke MEDSOS!</button>
+
+    <!-- TOMBOL NAVIGASI -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('misi')">🎯 Misi</button>
+        <button class="tab-btn" onclick="switchTab('toko')">🛒 Toko Upgrade</button>
+    </div>
+
+    <!-- PANEL MISI -->
+    <div id="panel-misi" class="panel active">
+        <div class="card-item">
+            <div>
+                <strong>📆 Absen Harian</strong><br>
+                <small>Hadiah: 🪙 50 Koin</small>
+            </div>
+            <button class="btn-action" id="misi-1" onclick="claimMisi('misi-1', 50)">Klaim</button>
+        </div>
+        <div class="card-item">
+            <div>
+                <strong>🐦 Share ke Twitter/X</strong><br>
+                <small>Hadiah: 🪙 100 Koin</small>
+            </div>
+            <button class="btn-action" id="misi-2" onclick="claimMisi('misi-2', 100)">Lakukan</button>
+        </div>
+        <div class="card-item">
+            <div>
+                <strong>⚡ Klik Cepat (Mini Game)</strong><br>
+                <small>Hadiah: 🪙 30 Koin</small>
+            </div>
+            <button class="btn-action" onclick="miniGameClick()">Ketuk!</button>
+        </div>
+    </div>
+
+    <!-- PANEL TOKO UPGRADE -->
+    <div id="panel-toko" class="panel">
+        <div class="card-item">
+            <div>
+                <strong>🤠 Topi Koboi (Hat)</strong><br>
+                <small>Harga: 🪙 80 Koin</small>
+            </div>
+            <button class="btn-action" id="buy-hat" onclick="buyItem('hat', '🤠', 80)">Beli</button>
+        </div>
+        <div class="card-item">
+            <div>
+                <strong>😎 Kacamata Hitam (Glass)</strong><br>
+                <small>Harga: 🪙 120 Koin</small>
+            </div>
+            <button class="btn-action" id="buy-glasses" onclick="buyItem('glasses', '😎', 120)">Beli</button>
+        </div>
+        <div class="card-item">
+            <div>
+                <strong>🌀 Aura Petir Epik (Aura)</strong><br>
+                <small>Harga: 🪙 250 Koin</small>
+            </div>
+            <button class="btn-action" id="buy-aura" onclick="buyItem('aura', '✨', 250)">Beli</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Menyimpan Data Game Sementara di Browser
+    let koin = parseInt(localStorage.getItem('koin')) || 0;
+    let inventory = JSON.parse(localStorage.getItem('inventory')) || { hat: false, glasses: false, aura: false };
+
+    // Update Angka Koin Saat Website Dibuka
+    document.getElementById('coin-count').innerText = koin;
+    checkOwnedItems();
+
+    // Fungsi Mengganti Tab Konten
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        
+        if(tabName === 'misi') {
+            document.getElementById('panel-misi').classList.add('active');
+            event.target.classList.add('active');
+        } else {
+            document.getElementById('panel-toko').classList.add('active');
+            event.target.classList.add('active');
+        }
+    }
+
+    // Fungsi Menyelesaikan Misi
+    function claimMisi(idMisi, hadiah) {
+        koin += hadiah;
+        saveData();
+        document.getElementById(idMisi).disabled = true;
+        document.getElementById(idMisi).innerText = "Selesai";
+        alert(`Selamat! Anda mendapatkan ${hadiah} koin.`);
+    }
+
+    // Misi Mini Game Ketuk Cepat
+    function miniGameClick() {
+        koin += 5;
+        saveData();
+        alert("Kamu mengetuk karakter! Dapat +5 Koin.");
+    }
+
+    // Fungsi Membeli / Memasang Item Toko
+    function buyItem(type, emoji, harga) {
+        if (inventory[type]) {
+            // Jika sudah punya, fungsinya berubah jadi pasang/lepas
+            toggleEquip(type, emoji);
+            return;
+        }
+
+        if (koin >= harga) {
+            koin -= harga;
+            inventory[type] = true;
+            saveData();
+            toggleEquip(type, emoji);
+            checkOwnedItems();
+            alert("Item berhasil dibeli dan dipakai!");
+        } else {
+            alert("Koin kamu tidak cukup untuk membeli item ini!");
+        }
+    }
+
+    // Bongkar Pasang Item di Avatar
+    function toggleEquip(type, emoji) {
+        let el = document.getElementById('view-' + type);
+        if (type === 'aura') {
+            el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+        } else {
+            el.innerText = (el.innerText === emoji) ? '' : emoji;
+        }
+    }
+
+    // Mengecek Item yang Sudah Dibeli
+    function checkOwnedItems() {
+        if(inventory.hat) document.getElementById('buy-hat').innerText = "Ganti";
+        if(inventory.glasses) document.getElementById('buy-glasses').innerText = "Ganti";
+        if(inventory.aura) document.getElementById('buy-aura').innerText = "Ganti";
+    }
+
+    // Fungsi Simpan Data
+    function saveData() {
+        localStorage.setItem('koin', koin);
+        localStorage.setItem('inventory', JSON.stringify(inventory));
+        document.getElementById('coin-count').innerText = koin;
+    }
+
+    // Fungsi Fitur Pamer ke Media Sosial
+    function pamerMedsos() {
+        let textSimulasi = "Lihat Avatar Keren Saya! 🔥 Sudah Upgrade pakai Kacamata & Aura Petir di Avatar Game World. Mainkan sekarang!";
+        let urlSimulasi = window.location.href;
+        
+        // Membuka jendela Twitter otomatis dengan teks kustom
+let shareUrl = https://twitter.com{encodeURIComponent(textSimulasi)}&url=${encodeURIComponent(urlSimulasi)};window.open(shareUrl, '_blank');
