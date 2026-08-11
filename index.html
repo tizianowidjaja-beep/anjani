@@ -3,302 +3,281 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avatar Game World</title>
+    <title>LinkedOut Simulator - Game Nyari Kerja Miris</title>
     <style>
-        :root {
-            --bg-color: #1a1a2e;
-            --card-color: #16213e;
-            --accent-color: #00f2fe;
-            --text-color: #ffffff;
-            --gold: #ffd700;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .container {
-            max-width: 500px;
-            width: 100%;
-            background: var(--card-color);
-            padding: 20px;
-            border-radius: 20px;
-            box-shadow: 0 10px 25px rgba(0, 242, 254, 0.2);
-            box-sizing: border-box;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .coin-status {
-            font-size: 24px;
-            font-weight: bold;
-            color: var(--gold);
-            background: rgba(255, 215, 0, 0.1);
-            padding: 10px;
-            border-radius: 50px;
-            display: inline-block;
-            border: 2px solid var(--gold);
-        }
-
-        /* AVATAR BOX */
-        .avatar-box {
-            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-            height: 250px;
-            border-radius: 15px;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-            border: 3px solid var(--accent-color);
-        }
-
-        .avatar-base { font-size: 80px; position: absolute; z-index: 1; }
-        .avatar-hat { font-size: 50px; position: absolute; top: 40px; z-index: 3; }
-        .avatar-glasses { font-size: 40px; position: absolute; top: 95px; z-index: 3; }
-        .avatar-aura { font-size: 140px; position: absolute; z-index: 0; animation: spin 10s linear infinite; opacity: 0.7; display: none;}
-
-        @keyframes spin { 100% { transform: rotate(360deg); } }
-
-        .btn-pamer {
-            width: 100%;
-            background: linear-gradient(45deg, #ff007f, #7f00ff);
-            color: white;
-            border: none;
-            padding: 12px;
-            border-radius: 10px;
-            font-weight: bold;
-            font-size: 16px;
-            cursor: pointer;
-            margin-top: 15px;
-            transition: 0.3s;
-        }
-
-        /* SECTION TABS */
-        .tabs {
-            display: flex;
-            margin-top: 20px;
-            gap: 10px;
-        }
-
-        .tab-btn {
-            flex: 1;
-            padding: 10px;
-            background: #0f172a;
-            border: 1px solid var(--accent-color);
-            color: white;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        .tab-btn.active {
-            background: var(--accent-color);
-            color: #000;
-        }
-
-        .panel { display: none; margin-top: 15px; }
-        .panel.active { display: block; }
-
-        /* ITEM LISTS */
-        .card-item {
-            background: rgba(255,255,255,0.05);
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .btn-action {
-            background: var(--accent-color);
-            color: black;
-            border: none;
-            padding: 8px 15px;
-            border-radius: 5px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .btn-action:disabled {
-            background: #555;
-            color: #aaa;
-            cursor: not-allowed;
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #0f172a; color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 10px; }
+        
+        /* Frame HP */
+        .phone { width: 100%; max-width: 380px; height: 680px; border: 12px solid #334155; border-radius: 40px; background: #f8fafc; color: #1e293b; display: flex; flex-direction: column; overflow: hidden; position: relative; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
+        
+        /* Notch/Kamera HP */
+        .notch { width: 120px; height: 20px; background: #334155; position: absolute; top: 0; left: 50%; transform: translateX(-50%); border-bottom-left-radius: 15px; border-bottom-right-radius: 15px; z-index: 10; }
+        
+        /* Header Aplikasi */
+        .header { background: #0077b5; color: white; padding: 25px 15px 15px 15px; text-align: center; font-weight: bold; font-size: 20px; letter-spacing: 0.5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        
+        /* Indikator Status */
+        .stats-bar { display: flex; justify-content: space-between; background: #e2e8f0; padding: 12px; font-size: 13px; font-weight: 600; border-bottom: 1px solid #cbd5e1; }
+        .stat-box { background: white; padding: 5px 10px; border-radius: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .danger { color: #dc2626; }
+        
+        /* Area Konten Utama */
+        .content { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; justify-content: space-between; background: #f1f5f9; }
+        
+        /* Kartu Lowongan Kerja */
+        .job-card { background: white; border-radius: 16px; padding: 20px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); text-align: center; margin-bottom: 15px; }
+        .company { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: bold; margin-bottom: 5px; }
+        .title { font-size: 18px; color: #0f172a; font-weight: 700; margin-bottom: 10px; }
+        .salary { font-size: 16px; color: #16a34a; font-weight: 600; margin-bottom: 10px; }
+        .desc { font-size: 13px; color: #475569; line-height: 1.5; min-height: 60px; display: flex; align-items: center; justify-content: center; }
+        
+        /* Tombol Aksi */
+        .actions { display: flex; flex-direction: column; gap: 10px; }
+        .btn { width: 100%; border: none; padding: 14px; border-radius: 12px; font-weight: bold; font-size: 14px; cursor: pointer; transition: all 0.2s; text-align: center; }
+        .btn-primary { background: #0077b5; color: white; box-shadow: 0 4px 6px rgba(0,119,181,0.2); }
+        .btn-primary:hover { background: #005f91; }
+        .btn-secondary { background: #cbd5e1; color: #475569; }
+        .btn-secondary:hover { background: #b4fee2; background: #94a3b8; color: #1e293b; }
+        
+        /* Pop-up Modals (Pajak & Game Over) */
+        .modal { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.85); z-index: 100; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(4px); }
+        .modal-content { background: white; color: #1e293b; padding: 25px; border-radius: 24px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3); width: 100%; }
+        .modal-title { font-size: 20px; font-weight: bold; margin-bottom: 10px; }
+        .tax-title { color: #dc2626; }
+        
+        /* Responsif HP */
+        @media (max-height: 700px) {
+            .phone { height: 100vh; border: none; border-radius: 0; }
+            .notch { display: none; }
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <header>
-        <h2>🎭 My Avatar Studio</h2>
-        <div class="coin-status">🪙 <span id="coin-count">0</span> Koin</div>
-    </header>
-
-    <!-- TAMPILAN AVATAR -->
-    <div class="avatar-box" id="avatar-area">
-        <div class="avatar-aura" id="view-aura">✨</div>
-        <div class="avatar-base" id="view-base">🐱</div>
-        <div class="avatar-hat" id="view-hat"></div>
-        <div class="avatar-glasses" id="view-glasses"></div>
-    </div>
-    <button class="btn-pamer" onclick="pamerMedsos()">📸 Bagikan Hasil ke MEDSOS!</button>
-
-    <!-- TOMBOL NAVIGASI -->
-    <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('misi')">🎯 Misi</button>
-        <button class="tab-btn" onclick="switchTab('toko')">🛒 Toko Upgrade</button>
+<div class="phone">
+    <div class="notch"></div>
+    <div class="header">LinkedOut 📱</div>
+    
+    <!-- Status Batas Atas -->
+    <div class="stats-bar">
+        <div class="stat-box">📅 Hari <span id="day" style="color:#0077b5;">1</span></div>
+        <div class="stat-box">💰 Rp <span id="money" style="color:#16a34a;">1.000.000</span></div>
+        <div class="stat-box">🤯 Stres <span id="stress" class="danger">0</span>/100</div>
     </div>
 
-    <!-- PANEL MISI -->
-    <div id="panel-misi" class="panel active">
-        <div class="card-item">
-            <div>
-                <strong>📆 Absen Harian</strong><br>
-                <small>Hadiah: 🪙 50 Koin</small>
-            </div>
-            <button class="btn-action" id="misi-1" onclick="claimMisi('misi-1', 50)">Klaim</button>
+    <!-- Konten Utama -->
+    <div class="content">
+        <div class="job-card">
+            <div class="company" id="job-company">PT. MAJU MUNDUR SEJAHTERA</div>
+            <h3 class="title" id="job-title">Karyawan Startup Mager</h3>
+            <div class="salary">Gaji: Rp <span id="job-salary">5.000.000</span></div>
+            <p class="desc" id="job-desc">Kerja rodi 24/7 demi pertumbuhan perusahaan yang hampir bangkrut.</p>
         </div>
-        <div class="card-item">
-            <div>
-                <strong>🐦 Share ke Twitter/X</strong><br>
-                <small>Hadiah: 🪙 100 Koin</small>
-            </div>
-            <button class="btn-action" id="misi-2" onclick="claimMisi('misi-2', 100)">Lakukan</button>
+        
+        <div class="actions">
+            <button class="btn btn-primary" onclick="lamarKerja()">Lamar Pekerjaan & Lewat Hari</button>
+            <button class="btn btn-secondary" onclick="skipDay()">Tolak & Cari yang Lain (-Rp50rb)</button>
         </div>
-        <div class="card-item">
-            <div>
-                <strong>⚡ Klik Cepat (Mini Game)</strong><br>
-                <small>Hadiah: 🪙 30 Koin</small>
-            </div>
-            <button class="btn-action" onclick="miniGameClick()">Ketuk!</button>
+    </div>
+    
+    <!-- Pop-up Pajak -->
+    <div id="tax-modal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title tax-title">🚨 PAJAK DAHSYAT!</h3>
+            <p style="margin-bottom: 15px; font-size: 14px; color:#475569;">Sudah hari ke-<span id="tax-day">3</span>. Pemerintah mendeteksi sisa uangmu. Kamu dipotong pajak sebesar 47%!</p>
+            <h2 style="color: #dc2626; margin-bottom: 20px;">-Rp <span id="tax-amount">0</span></h2>
+            <button class="btn btn-primary" style="background:#dc2626;" onclick="closeTaxModal()">Bayar dengan Terpaksa</button>
         </div>
     </div>
 
-    <!-- PANEL TOKO UPGRADE -->
-    <div id="panel-toko" class="panel">
-        <div class="card-item">
-            <div>
-                <strong>🤠 Topi Koboi (Hat)</strong><br>
-                <small>Harga: 🪙 80 Koin</small>
-            </div>
-            <button class="btn-action" id="buy-hat" onclick="buyItem('hat', '🤠', 80)">Beli</button>
-        </div>
-        <div class="card-item">
-            <div>
-                <strong>😎 Kacamata Hitam (Glass)</strong><br>
-                <small>Harga: 🪙 120 Koin</small>
-            </div>
-            <button class="btn-action" id="buy-glasses" onclick="buyItem('glasses', '😎', 120)">Beli</button>
-        </div>
-        <div class="card-item">
-            <div>
-                <strong>🌀 Aura Petir Epik (Aura)</strong><br>
-                <small>Harga: 🪙 250 Koin</small>
-            </div>
-            <button class="btn-action" id="buy-aura" onclick="buyItem('aura', '✨', 250)">Beli</button>
+    <!-- Pop-up Game Over -->
+    <div id="gameover-modal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title" style="color: #65a30d;">💀 GAME OVER</h3>
+            <p id="gameover-reason" style="margin-bottom: 20px; font-size: 14px; color:#475569;"></p>
+            <button class="btn btn-primary" onclick="resetGame()">Coba Cari Kerja Lagi</button>
         </div>
     </div>
 </div>
 
 <script>
-    // Menyimpan Data Game Sementara di Browser
-    let koin = parseInt(localStorage.getItem('koin')) || 0;
-    let inventory = JSON.parse(localStorage.getItem('inventory')) || { hat: false, glasses: false, aura: false };
+    // Database lowongan kerja random biar seru
+    const lowonganDatabase = [
+        { pt: "PT. Agensi Berdikari", title: "Social Media Intern", salary: 1500000, desc: "Jobdesk: Ngonten, edit video, megang 5 akun, merangkap jadi BA. Harus stanby 24 jam.", stress: 25 },
+        { pt: "CV. Berkah Judol", title: "Admin Slot Gacor", salary: 12000000, desc: "Gaji gede, bonus harian melimpah. Risiko: Tiap malam deg-degan digerebek polisi.", stress: 45 },
+        { pt: "Startup Unicorn Corp", title: "Junior Developer", salary: 6000000, desc: "Kerja WFO 6 hari seminggu. Diwajibkan lembur tanpa dibayar demi loyalitas perusahaan.", stress: 35 },
+        { pt: "Warung Seblak Mewah", title: "Kasir & Akuntan", salary: 2500000, desc: "Menghitung ribuan transaksi per hari secara manual. Menghadapi pembeli emosional.", stress: 20 },
+        { pt: "PT. AI Masa Depan", title: "Prompt Engineer", salary: 8000000, desc: "Ngobrol sama robot seharian. Sering kena mental karena robotnya lebih pinter dari kamu.", stress: 30 }
+    ];
 
-    // Update Angka Koin Saat Website Dibuka
-    document.getElementById('coin-count').innerText = koin;
-    checkOwnedItems();
+    let day = 1;
+    let money = 1000000;
+    let stress = 0;
 
-    // Fungsi Mengganti Tab Konten
-    function switchTab(tabName) {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    function updateStats() {
+        document.getElementById('day').innerText = day;
+        document.getElementById('money').innerText = money.toLocaleString('id-ID');
+        document.getElementById('stress').innerText = stress;
         
-        if(tabName === 'misi') {
-            document.getElementById('panel-misi').classList.add('active');
-            event.target.classList.add('active');
-        } else {
-            document.getElementById('panel-toko').classList.add('active');
-            event.target.classList.add('active');
+        // Cek kondisi kalah
+        if (money <= 0) {
+            showGameOver("Kamu bangkrut! Uangmu Rp 0, tidak bisa beli makan dan berakhir jadi gelandangan.");
+        } else if (stress >= 100) {
+            showGameOver("Kamu kena mental breakdown! Stres mencapai 100% karena tekanan dunia kerja.");
         }
     }
 
-    // Fungsi Menyelesaikan Misi
-    function claimMisi(idMisi, hadiah) {
-        koin += hadiah;
-        saveData();
-        document.getElementById(idMisi).disabled = true;
-        document.getElementById(idMisi).innerText = "Selesai";
-        alert(`Selamat! Anda mendapatkan ${hadiah} koin.`);
+    function generateJob() {
+        const randomJob = lowonganDatabase[Math.floor(Math.random() * lowonganDatabase.length)];
+        document.getElementById('job-company').innerText = randomJob.pt;
+        document.getElementById('job-title').innerText = randomJob.title;
+        document.getElementById('job-salary').innerText = randomJob.salary.toLocaleString('id-ID');
+        document.getElementById('job-desc').innerText = randomJob.desc;
+        // Simpan data stres dan gaji ke elemen tersembunyi/variabel
+        document.getElementById('job-card-data').dataset.salary = randomJob.salary;
+        document.getElementById('job-card-data').dataset.stress = randomJob.stress;
     }
 
-    // Misi Mini Game Ketuk Cepat
-    function miniGameClick() {
-        koin += 5;
-        saveData();
-        alert("Kamu mengetuk karakter! Dapat +5 Koin.");
-    }
-
-    // Fungsi Membeli / Memasang Item Toko
-    function buyItem(type, emoji, harga) {
-        if (inventory[type]) {
-            // Jika sudah punya, fungsinya berubah jadi pasang/lepas
-            toggleEquip(type, emoji);
-            return;
-        }
-
-        if (koin >= harga) {
-            koin -= harga;
-            inventory[type] = true;
-            saveData();
-            toggleEquip(type, emoji);
-            checkOwnedItems();
-            alert("Item berhasil dibeli dan dipakai!");
-        } else {
-            alert("Koin kamu tidak cukup untuk membeli item ini!");
+    function checkTax() {
+        if (day % 3 === 0) {
+            let potongan = Math.round(money * 0.47);
+            money -= potongan;
+            
+            document.getElementById('tax-day').innerText = day;
+            document.getElementById('tax-amount').innerText = potongan.toLocaleString('id-ID');
+            document.getElementById('tax-modal').style.display = 'flex';
         }
     }
 
-    // Bongkar Pasang Item di Avatar
-    function toggleEquip(type, emoji) {
-        let el = document.getElementById('view-' + type);
-        if (type === 'aura') {
-            el.style.display = (el.style.display === 'block') ? 'none' : 'block';
-        } else {
-            el.innerText = (el.innerText === emoji) ? '' : emoji;
-        }
+    function closeTaxModal() {
+        document.getElementById('tax-modal').style.display = 'none';
+        updateStats();
     }
 
-    // Mengecek Item yang Sudah Dibeli
-    function checkOwnedItems() {
-        if(inventory.hat) document.getElementById('buy-hat').innerText = "Ganti";
-        if(inventory.glasses) document.getElementById('buy-glasses').innerText = "Ganti";
-        if(inventory.aura) document.getElementById('buy-aura').innerText = "Ganti";
+    function showGameOver(text) {
+        document.getElementById('gameover-reason').innerText = text;
+        document.getElementById('gameover-modal').style.display = 'flex';
     }
 
-    // Fungsi Simpan Data
-    function saveData() {
-        localStorage.setItem('koin', koin);
-        localStorage.setItem('inventory', JSON.stringify(inventory));
-        document.getElementById('coin-count').innerText = koin;
-    }
-
-    // Fungsi Fitur Pamer ke Media Sosial
-    function pamerMedsos() {
-        let textSimulasi = "Lihat Avatar Keren Saya! 🔥 Sudah Upgrade pakai Kacamata & Aura Petir di Avatar Game World. Mainkan sekarang!";
-        let urlSimulasi = window.location.href;
+    function lamarKerja() {
+        const salary = parseInt(document.getElementById('job-card-data').dataset.salary) || 5000000;
+        const addStress = parseInt(document.getElementById('job-card-data').dataset.stress) || 30;
         
-        // Membuka jendela Twitter otomatis dengan teks kustom
-let shareUrl = https://twitter.com{encodeURIComponent(textSimulasi)}&url=${encodeURIComponent(urlSimulasi)};window.open(shareUrl, '_blank');
+        money += salary;
+        stress += addStress;
+        day++;
+        
+        updateStats();
+        if (money > 0 && stress < 100) {
+            checkTax();
+            generateJob();
+        }
+    }
+
+    function skipDay() {
+        money -= 50000; // Biaya makan per hari jika menolak kerja
+        stress -= 5; if(stress < 0) stress = 0; // Menganggur mengurangi stres sedikit
+        day++;
+        
+        updateStats();
+        if (money > 0 && stress < 100) {
+            checkTax();
+        randomJob.salary.toLocaleString('id-ID');
+        document.getElementById('job-desc').innerText = randomJob.desc;
+        
+        // Simpan data stres dan gaji ke dataset elemen tersembunyi
+        const dataEl = document.getElementById('job-card-data');
+        dataEl.dataset.salary = randomJob.salary;
+        dataEl.dataset.stress = randomJob.stress;
+    }
+
+    function checkTax() {
+        if (day % 3 === 0) {
+            let potongan = Math.round(money * 0.47);
+            money -= potongan;
+            
+            document.getElementById('tax-day').innerText = day;
+            document.getElementById('tax-amount').innerText = potongan.toLocaleString('id-ID');
+            document.getElementById('tax-modal').style.display = 'flex';
+        }
+    }
+
+    function closeTaxModal() {
+        document.getElementById('tax-modal').style.display = 'none';
+        updateStats();
+    }
+
+    function showGameOver(text) {
+        document.getElementById('gameover-reason').innerHTML = `
+            <p style="margin-bottom: 15px;">${text}</p>
+            <strong style="display:block; margin-bottom: 10px; color:#1e293b;">Kamu bertahan selama: ${day} Hari</strong>
+            <div style="display:flex; gap:10px; margin-top:15px;">
+                <button class="btn" style="background:#1d9bf0; color:white; padding:10px;" onclick="shareGame('twitter')">🐦 Share ke X</button>
+                <button class="btn" style="background:#25d366; color:white; padding:10px;" onclick="shareGame('wa')">💬 Share WA</button>
+            </div>
+        `;
+        document.getElementById('gameover-modal').style.display = 'flex';
+    }
+
+    function lamarKerja() {
+        const dataEl = document.getElementById('job-card-data');
+        const salary = parseInt(dataEl.dataset.salary) || 5000000;
+        const addStress = parseInt(dataEl.dataset.stress) || 30;
+        
+        money += salary;
+        stress += addStress;
+        day++;
+        
+        updateStats();
+        if (money > 0 && stress < 100) {
+            checkTax();
+            generateJob();
+        }
+    }
+
+    function skipDay() {
+        money -= 50000; // Biaya hidup/makan harian saat nganggur
+        stress -= 8;    // Istirahat sedikit mengurangi stress
+        if (stress < 0) stress = 0;
+        day++;
+        
+        updateStats();
+        if (money > 0 && stress < 100) {
+            checkTax();
+            generateJob();
+        }
+    }
+
+    function shareGame(platform) {
+        const text = `Gue cuma bertahan ${day} hari di game Simulasi LinkedOut sebelum kena mental breakdown & dimiskinkan pajak 47%. Coba kalahkan rekor ketahanan kerja gue di sini: ${window.location.href}`;
+        let url = '';
+        if (platform === 'twitter') {
+            url = `https://twitter.com{encodeURIComponent(text)}`;
+        } else if (platform === 'wa') {
+            url = `https://whatsapp.com{encodeURIComponent(text)}`;
+        }
+        window.open(url, '_blank');
+    }
+
+    function resetGame() {
+        day = 1;
+        money = 1000000;
+        stress = 0;
+        document.getElementById('gameover-modal').style.display = 'none';
+        updateStats();
+        generateJob();
+    }
+
+    // Membuat penampung data tersembunyi saat game dimuat
+    const hiddenData = document.createElement('div');
+    hiddenData.id = 'job-card-data';
+    hiddenData.style.display = 'none';
+    document.body.appendChild(hiddenData);
+
+    // Jalankan inisialisasi game pertama kali
+    generateJob();
+    updateStats();
+</script>
+</body>
+</html>
